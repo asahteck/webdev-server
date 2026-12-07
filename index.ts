@@ -10,6 +10,7 @@ import "dotenv/config";
 import session from "express-session";
 import Hello from "./Hello";
 import Lab5 from "./Lab5";
+import QueryParameters from "./QueryParameters";
 
 const app = express();
 app.use(cors({
@@ -38,4 +39,5 @@ AssignmentRoutes(app, db);
 EnrollmentRoutes(app, db);
 Lab5(app);
 Hello(app);
+QueryParameters(app);
 app.listen(process.env.PORT || 4000);
