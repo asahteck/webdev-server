@@ -1,0 +1,14 @@
+# dependencies (Render runs npm install itself)
+node_modules
+
+# secrets: set these in Render's Environment settings instead
+.env
+.env*.local
+
+# logs
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode
