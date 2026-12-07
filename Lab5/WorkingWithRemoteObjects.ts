@@ -59,6 +59,6 @@ export default function WorkingWithRemoteObjects(app) {
     app.get("/lab5/assignment", getAssignment);
     app.get("/lab5/module/name/:newName", setModuleName);
     app.get("/lab5/module/description/:newDescription", setModuleDescription);
-    app.get("/lab5/module/title", getModuleName);
+    app.get("/lab5/module/name", getModuleName);
     app.get("/lab5/module", getModule);
 }
