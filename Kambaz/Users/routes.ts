@@ -24,9 +24,9 @@ export default function UserRoutes(app, db) {
     req.session.destroy();
     res.sendStatus(200);
   };
-  const signin = async (req, res) => {
+  const signin = (req, res) => {
   const { username, password } = req.body;
-    currentUser = await dao.findUserByCredentials(username, password);
+    currentUser = dao.findUserByCredentials(username, password);
     if (currentUser) {
       req.session["currentUser"] = currentUser;
       res.json(currentUser);
