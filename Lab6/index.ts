@@ -3,7 +3,7 @@ import TodoRoutes from "./Todos/routes";
 
 export default function Lab6(app) {
   TodoRoutes(app);
-  app.get("/lab6/connection", async (req, res) => {
+  const connectionStatus = async (req, res) => {
     const configured = !!process.env.DATABASE_CONNECTION_STRING;
     let mongo = false;
     try {
@@ -31,5 +31,7 @@ export default function Lab6(app) {
           : "DATABASE_CONNECTION_STRING is not set; connected to local fallback."
         : "DATABASE_CONNECTION_STRING is set, but MongoDB is not reachable.",
     });
-  });
+  };
+  app.get("/lab6/status", connectionStatus);
+  app.get("/lab6/connection", connectionStatus);
 }
