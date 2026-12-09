@@ -2,17 +2,30 @@ import UsersDao from "./dao";
 
 export default function UserRoutes(app, db) {
   const dao = UsersDao(db);
-  let currentUser = null;
-  const signup = (req, res) => {
-    const user = dao.findUserByUsername(req.body.username);
+  // Never send the password back to the browser or keep it in the session.
+  const withoutPassword = (user) => {
+    const { password, ...rest } = user.toObject ? user.toObject() : user;
+    return rest;
+  };
+  const signup = async (req, res) => {
+    const user = await dao.findUserByUsername(req.body.username);
     if (user) {
       res.status(400).json({ message: "Username already in use" });
       return;
     }
-    const currentUser = dao.createUser(req.body);
-    req.session["currentUser"] = currentUser;
-    res.json(currentUser);
-    };
+    try {
+      const currentUser = withoutPassword(await dao.createUser(req.body));
+      req.session["currentUser"] = currentUser;
+      res.json(currentUser);
+    } catch (e) {
+      // The unique index on username also catches two signups racing each other.
+      if (e?.code === 11000) {
+        res.status(400).json({ message: "Username already in use" });
+      } else {
+        res.status(400).json({ message: e?.message ?? "Unable to sign up" });
+      }
+    }
+  };
   const profile = (req, res) => {
     const currentUser = req.session["currentUser"];
     if (!currentUser) {
@@ -25,9 +38,9 @@ export default function UserRoutes(app, db) {
     req.session.destroy();
     res.sendStatus(200);
   };
-  const signin = (req, res) => {
-  const { username, password } = req.body;
-    currentUser = dao.findUserByCredentials(username, password);
+  const signin = async (req, res) => {
+    const { username, password } = req.body;
+    const currentUser = await dao.findUserByCredentials(username, password);
     if (currentUser) {
       req.session["currentUser"] = currentUser;
       res.json(currentUser);
